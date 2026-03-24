@@ -1,17 +1,18 @@
 import requests
+from collections import Counter
+
 
 def get_text(url):
     response = requests.get(url)
+    response.raise_for_status()
     return response.text
 
-def count_word_frequencies(url, word):
+
+def count_word_frequencies(url, words_to_count):
     text = get_text(url)
-    words = text.split()
-    count = 0
-    for w in words:
-        if w == word:
-            count += 1
-    return count
+    counts = Counter(text.split())
+    return {word: counts[word] for word in words_to_count}
+
 
 def main():
     words_file = "words.txt"
@@ -24,11 +25,9 @@ def main():
             if word:
                 words_to_count.append(word)
 
-    frequencies = {}
-    for word in words_to_count:
-        frequencies[word] = count_word_frequencies(url, word)
-    
+    frequencies = count_word_frequencies(url, words_to_count)
     print(frequencies)
+
 
 if __name__ == "__main__":
     main()
